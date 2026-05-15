@@ -42,17 +42,17 @@ Asegúrate de tener instalado Python 3.10+ y PostgreSQL en tu sistema. Además, 
 ### 2. Creación del entorno virtual
 Sitúate en el directorio raíz del backend y crea el entorno virtual:
 ```bash
-python -m venv venv
+python -m venv .venv
 ```
 
 ### 3. Activación del entorno virtual
 - En **Linux / macOS**:
   ```bash
-  source venv/bin/activate
+  source .venv/bin/activate
   ```
 - En **Windows**:
   ```cmd
-  venv\Scripts\activate
+  .venv\Scripts\activate
   ```
 
 ### 4. Instalación de dependencias
@@ -60,7 +60,7 @@ Con el entorno virtual activado, instala las librerías necesarias:
 ```bash
 pip install -r requirements.txt
 ```
-*(Nota: El archivo `requirements.txt` deberá contener al menos `fastapi`, `uvicorn`, `numpy`, `psycopg2-binary` y `sqlalchemy`).*
+*(Nota: El archivo `requirements.txt` contiene las dependencias principales como `fastapi`, `uvicorn`, `numpy`, `psycopg2-binary` y `sqlalchemy`).*
 
 ### 5. Configuración de Variables de Entorno
 Crea un archivo `.env` en la raíz de `proyect_final_back` y configura tu cadena de conexión a la base de datos PostgreSQL:
@@ -69,22 +69,30 @@ DATABASE_URL=postgresql://usuario:contraseña@localhost:5432/ia_db
 ```
 
 ### 6. Ejecutar Migraciones / Crear Tablas
-Si utilizas SQLAlchemy, debes instanciar las tablas definidas en la carpeta de modelos. (Se puede incluir un script `init_db.py` para esto o hacerlo al arrancar la app).
+La aplicación se encarga de instanciar las tablas automáticamente al iniciar a través de SQLAlchemy (`Base.metadata.create_all(bind=engine)` en `main.py`).
 
 ### 7. Levantar el Servidor
-Finalmente, ejecuta el servidor en modo desarrollo (suponiendo uso de FastAPI y Uvicorn):
+Finalmente, ejecuta el servidor en modo desarrollo (FastAPI y Uvicorn):
 ```bash
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-El servidor estará corriendo en `http://localhost:8000`. Podrás acceder a la documentación interactiva en `http://localhost:8000/docs`.
+El servidor estará corriendo en `http://localhost:8000`. Podrás acceder a la documentación interactiva (Swagger) en `http://localhost:8000/docs`.
 
-## 🌐 Endpoints de la API (Propuesta)
+## 🌐 Endpoints Implementados de la API
 
-La API del backend expondrá los siguientes endpoints para su comunicación con el frontend:
+La API del backend expone los siguientes endpoints para su comunicación con el frontend (todos bajo el prefijo `/api`):
 
-- `POST /api/train`: Inicia el proceso de entrenamiento de la red. Debe aceptar parámetros como hiperparámetros (learning rate, epochs). Se debe persistir el inicio/fin del entrenamiento en la base de datos.
-- `GET /api/training-status`: Endpoint (o conexión WebSocket) para obtener el estado actual del entrenamiento (Época, Iteración, Error, Precisión).
-- `POST /api/predict`: Recibe una imagen (en base64 o como archivo) procesada desde la cámara. Utiliza el motor matemático para predecir y devuelve el dígito (0-9) junto con las probabilidades.
-- `GET /api/network-state`: Retorna los pesos y sesgos actuales de la red para su renderizado y visualización en el frontend.
-- `POST /api/step-forward` / `POST /api/step-backward`: Endpoints para controlar el avance y retroceso del modo "Cámara Lenta" (paso a paso) en el entorno interactivo.
+**Rutas del Modelo (`/api`):**
+- `POST /train`: Inicia el proceso de entrenamiento asíncrono de la red neuronal. Acepta hiperparámetros como `epochs` (épocas) y `learning_rate`.
+- `GET /training-status`: Devuelve el estado actual del entrenamiento incluyendo la iteración, pérdida (loss) y precisión (accuracy).
+- `POST /predict`: Recibe una imagen en formato base64, utiliza el motor matemático para predecir y devuelve el dígito (0-9) inferido junto con las probabilidades de todas las clases.
+- `GET /network-state`: Retorna los pesos y sesgos actuales de la red neuronal para su renderizado y visualización interactiva en el frontend.
+- `POST /step-forward`: Modo Educativo: Ejecuta una única iteración de entrenamiento paso a paso y devuelve las métricas.
+- `POST /step-backward`: Modo Educativo: Revierte la red a su estado de pesos anterior en la iteración manual.
+
+**Rutas de Video (`/api/video`):**
+- `GET /status`: Verifica y responde con el estado de los endpoints relacionados al procesamiento de video/imágenes.
+
+**Ruta Raíz:**
+- `GET /`: Devuelve un mensaje de estado básico asegurando que la API de Inteligencia Artificial está activa.
